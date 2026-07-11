@@ -1,0 +1,569 @@
+[
+  {
+    "id": "fed7a6f9-b93f-4b95-a70f-f8a700be56ab",
+    "email": "test@example.com",
+    "password": "$2b$10$AcxpUgx/BiA8iZ9rOudH0uTt3XU9KBdCFW1eNjD.IA3KLx/M.L0Rm",
+    "name": "Test User",
+    "createdAt": "2026-05-16T06:29:53.939Z",
+    "profileData": {
+      "hollandType": null,
+      "mbti": "INTJ",
+      "targetCountry": "US",
+      "targetTier": "selective",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjectRows": [],
+      "gradeHistory": []
+    }
+  },
+  {
+    "id": "9d7686a6-200c-4334-a72f-931fc9c6ecbc",
+    "email": "gaixiaoxiao@163.com",
+    "password": "$2b$10$ZRAs1Puhu/mAgsCRXi1g1ObQ4IWn47gKaklEnk4Iox.SioFDbJlnW",
+    "name": "gaixiaoxiao",
+    "createdAt": "2026-05-16T06:58:52.941Z",
+    "profileData": {
+      "name": "Jimmy",
+      "hollandType": "R",
+      "mbti": "INTJ",
+      "targetCountry": "US",
+      "targetTier": "selective",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjects": [
+        {
+          "code": "MATH",
+          "name": "数学",
+          "gpa": 3
+        },
+        {
+          "code": "PHYS",
+          "name": "物理",
+          "gpa": 3
+        },
+        {
+          "code": "CHEM",
+          "name": "化学",
+          "gpa": 3
+        },
+        {
+          "code": "BIO",
+          "name": "生物",
+          "gpa": 3
+        },
+        {
+          "code": "ENG",
+          "name": "英语",
+          "gpa": 3
+        },
+        {
+          "code": "HIST",
+          "name": "历史",
+          "gpa": 3
+        },
+        {
+          "code": "ECO",
+          "name": "经济",
+          "gpa": 3
+        },
+        {
+          "code": "CS",
+          "name": "计算机",
+          "gpa": 3
+        }
+      ],
+      "gradeHistory": [
+        {
+          "label": "G7 Sem1",
+          "subjects": [
+            {
+              "code": "MATH",
+              "name": "数学",
+              "gpa": 2.73
+            },
+            {
+              "code": "PHYS",
+              "name": "物理",
+              "gpa": 2.49
+            },
+            {
+              "code": "CHEM",
+              "name": "化学",
+              "gpa": 2.44
+            },
+            {
+              "code": "BIO",
+              "name": "生物",
+              "gpa": 2.57
+            },
+            {
+              "code": "ENG",
+              "name": "英语",
+              "gpa": 2.43
+            },
+            {
+              "code": "HIST",
+              "name": "历史",
+              "gpa": 2.43
+            },
+            {
+              "code": "ECO",
+              "name": "经济",
+              "gpa": 2.45
+            },
+            {
+              "code": "CS",
+              "name": "计算机",
+              "gpa": 2.68
+            }
+          ]
+        },
+        {
+          "label": "G7 Sem2",
+          "subjects": [
+            {
+              "code": "MATH",
+              "name": "数学",
+              "gpa": 2.48
+            },
+            {
+              "code": "PHYS",
+              "name": "物理",
+              "gpa": 2.46
+            },
+            {
+              "code": "CHEM",
+              "name": "化学",
+              "gpa": 2.71
+            },
+            {
+              "code": "BIO",
+              "name": "生物",
+              "gpa": 2.4
+            },
+            {
+              "code": "ENG",
+              "name": "英语",
+              "gpa": 2.57
+            },
+            {
+              "code": "HIST",
+              "name": "历史",
+              "gpa": 2.5
+            },
+            {
+              "code": "ECO",
+              "name": "经济",
+              "gpa": 2.39
+            },
+            {
+              "code": "CS",
+              "name": "计算机",
+              "gpa": 2.72
+            }
+          ]
+        },
+        {
+          "label": "G8 Sem1",
+          "subjects": [
+            {
+              "code": "MATH",
+              "name": "数学",
+              "gpa": 2.95
+            },
+            {
+              "code": "PHYS",
+              "name": "物理",
+              "gpa": 2.95
+            },
+            {
+              "code": "CHEM",
+              "name": "化学",
+              "gpa": 2.95
+            },
+            {
+              "code": "BIO",
+              "name": "生物",
+              "gpa": 3
+            },
+            {
+              "code": "ENG",
+              "name": "英语",
+              "gpa": 2.9
+            },
+            {
+              "code": "HIST",
+              "name": "历史",
+              "gpa": 3
+            },
+            {
+              "code": "ECO",
+              "name": "经济",
+              "gpa": 3.05
+            },
+            {
+              "code": "CS",
+              "name": "计算机",
+              "gpa": 3.05
+            }
+          ]
+        },
+        {
+          "label": "G8 Sem2",
+          "subjects": [
+            {
+              "code": "MATH",
+              "name": "数学",
+              "gpa": 2.91
+            },
+            {
+              "code": "PHYS",
+              "name": "物理",
+              "gpa": 3.04
+            },
+            {
+              "code": "CHEM",
+              "name": "化学",
+              "gpa": 3
+            },
+            {
+              "code": "BIO",
+              "name": "生物",
+              "gpa": 3.05
+            },
+            {
+              "code": "ENG",
+              "name": "英语",
+              "gpa": 2.95
+            },
+            {
+              "code": "HIST",
+              "name": "历史",
+              "gpa": 2.81
+            },
+            {
+              "code": "ECO",
+              "name": "经济",
+              "gpa": 2.97
+            },
+            {
+              "code": "CS",
+              "name": "计算机",
+              "gpa": 2.83
+            }
+          ]
+        },
+        {
+          "label": "G9 Sem1",
+          "subjects": [
+            {
+              "code": "MATH",
+              "name": "数学",
+              "gpa": 3.36
+            },
+            {
+              "code": "PHYS",
+              "name": "物理",
+              "gpa": 3.39
+            },
+            {
+              "code": "CHEM",
+              "name": "化学",
+              "gpa": 3.28
+            },
+            {
+              "code": "BIO",
+              "name": "生物",
+              "gpa": 3.27
+            },
+            {
+              "code": "ENG",
+              "name": "英语",
+              "gpa": 3.28
+            },
+            {
+              "code": "HIST",
+              "name": "历史",
+              "gpa": 3.48
+            },
+            {
+              "code": "ECO",
+              "name": "经济",
+              "gpa": 3.2
+            },
+            {
+              "code": "CS",
+              "name": "计算机",
+              "gpa": 3.52
+            }
+          ]
+        },
+        {
+          "label": "G9 Sem2",
+          "subjects": [
+            {
+              "code": "MATH",
+              "name": "数学",
+              "gpa": 3.3
+            },
+            {
+              "code": "PHYS",
+              "name": "物理",
+              "gpa": 3.25
+            },
+            {
+              "code": "CHEM",
+              "name": "化学",
+              "gpa": 3.5
+            },
+            {
+              "code": "BIO",
+              "name": "生物",
+              "gpa": 3.24
+            },
+            {
+              "code": "ENG",
+              "name": "英语",
+              "gpa": 3.51
+            },
+            {
+              "code": "HIST",
+              "name": "历史",
+              "gpa": 3.34
+            },
+            {
+              "code": "ECO",
+              "name": "经济",
+              "gpa": 3.48
+            },
+            {
+              "code": "CS",
+              "name": "计算机",
+              "gpa": 3.57
+            }
+          ]
+        }
+      ],
+      "lastUpdated": "2026-06-19T09:47:34.822Z"
+    },
+    "lastUpdated": "2026-06-19T09:47:35.258Z"
+  },
+  {
+    "id": "8bb5c930-fb70-4f9a-8a24-e4a156319f26",
+    "email": "skiyan@163.com",
+    "password": "$2b$10$ec7RKGeF3YD8n15dXjqQTea5VyBflFbPU8kt/9DPsPwg.Aoe9lJYy",
+    "name": "Eileen",
+    "createdAt": "2026-05-31T03:53:30.416Z",
+    "profileData": {
+      "hollandType": null,
+      "mbti": "INTJ",
+      "targetCountry": "US",
+      "targetTier": "selective",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjectRows": [],
+      "gradeHistory": []
+    }
+  },
+  {
+    "id": "0a81661a-d9ec-4685-bc59-b07cdabe8bfc",
+    "email": "zhongwei328@hotmail.com",
+    "password": "$2b$10$E0H4ZPCNdjuRWSEBwLg5VuCEaLPst.P6vsoYNK41N3U9vQXezxH.y",
+    "name": "zhongwei328",
+    "createdAt": "2026-05-31T03:53:46.557Z",
+    "profileData": {
+      "hollandType": null,
+      "mbti": "INTJ",
+      "targetCountry": "US",
+      "targetTier": "selective",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjectRows": [],
+      "gradeHistory": []
+    }
+  },
+  {
+    "id": "d03e89bb-e397-46be-a6ba-9b5e3e2393eb",
+    "email": "xiaomaotouying@hotmail.com",
+    "password": "$2b$10$sV6zMkyqEBSgdgRRfmC24uF3PPPT5iy62U.vuCbvmNIN5R2PJuJma",
+    "name": "中猫头鹰",
+    "createdAt": "2026-05-31T07:02:46.362Z",
+    "profileData": {
+      "hollandType": null,
+      "mbti": "INTJ",
+      "targetCountry": "US",
+      "targetTier": "selective",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjectRows": [],
+      "gradeHistory": []
+    }
+  },
+  {
+    "id": "e1d898ee-dd6b-4313-b394-e6ddf60b7064",
+    "email": "test@test.com",
+    "password": "$2b$10$8uZuy1Bj0jKXZT4oDql4vOTiwXKU0YZRqgcMincqDVKN8pZqF.E.e",
+    "name": "测试学生",
+    "createdAt": "2026-05-31T14:31:04.961Z",
+    "profileData": {
+      "name": "测试学生",
+      "gradeLevel": "11",
+      "targetCountry": "US",
+      "targetTier": "elite",
+      "studyHabit": "high",
+      "mbti": "INTJ",
+      "hollandType": "I",
+      "subjects": [
+        {
+          "code": "MATH",
+          "name": "数学",
+          "gpa": 3.8
+        },
+        {
+          "code": "ENG",
+          "name": "英语",
+          "gpa": 3
+        }
+      ],
+      "gradeHistory": [
+        {
+          "label": "G10上",
+          "subjects": [
+            {
+              "code": "MATH",
+              "gpa": 3.5
+            },
+            {
+              "code": "ENG",
+              "gpa": 2.8
+            }
+          ]
+        }
+      ],
+      "lastUpdated": "2026-05-31T22:30:00Z"
+    },
+    "lastUpdated": "2026-05-31T14:31:05.004Z"
+  },
+  {
+    "id": "b28c2ae4-714f-4474-a4d9-0b6be7076364",
+    "email": "790726991@qq.com",
+    "password": "$2b$10$p3hM4IsKfChDdf9p.wZ5ZebAjSHOZjYsisKPQnH4AS7AP1WiFx9IK",
+    "name": "Qq",
+    "createdAt": "2026-06-01T02:42:21.684Z",
+    "profileData": {
+      "name": "学生",
+      "hollandType": null,
+      "mbti": "INTJ",
+      "targetCountry": "US",
+      "targetTier": "selective",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjects": [
+        {
+          "code": "MATH",
+          "name": "数学",
+          "gpa": 3
+        },
+        {
+          "code": "PHYS",
+          "name": "物理",
+          "gpa": 3
+        },
+        {
+          "code": "CHEM",
+          "name": "化学",
+          "gpa": 3
+        },
+        {
+          "code": "BIO",
+          "name": "生物",
+          "gpa": 3
+        },
+        {
+          "code": "ENG",
+          "name": "英语",
+          "gpa": 3
+        },
+        {
+          "code": "HIST",
+          "name": "历史",
+          "gpa": 3
+        },
+        {
+          "code": "ECO",
+          "name": "经济",
+          "gpa": 3
+        },
+        {
+          "code": "CS",
+          "name": "计算机",
+          "gpa": 3
+        }
+      ],
+      "gradeHistory": [],
+      "lastUpdated": "2026-06-01T02:42:37.603Z"
+    },
+    "lastUpdated": "2026-06-01T02:42:37.601Z"
+  },
+  {
+    "id": "0eb38b0d-2f67-4df5-8830-4357378f8339",
+    "email": "Tuyuanpiano@126.com",
+    "password": "$2b$10$Eig9KSkAc7pGAZor471HUutxVKjIx59NyPm2LVuirwGaZCHky9e/C",
+    "name": "Daniel",
+    "createdAt": "2026-06-01T03:09:26.184Z",
+    "profileData": {
+      "name": "Daniel",
+      "hollandType": "I",
+      "mbti": "INFJ",
+      "targetCountry": "HK",
+      "targetTier": "elite",
+      "gradeLevel": "10",
+      "studyHabit": "medium",
+      "subjects": [
+        {
+          "code": "MATH",
+          "name": "数学",
+          "gpa": 4
+        },
+        {
+          "code": "PHYS",
+          "name": "物理",
+          "gpa": 4
+        },
+        {
+          "code": "CHEM",
+          "name": "化学",
+          "gpa": 4
+        },
+        {
+          "code": "BIO",
+          "name": "生物",
+          "gpa": 3.9
+        },
+        {
+          "code": "ENG",
+          "name": "英语",
+          "gpa": 3.9
+        },
+        {
+          "code": "HIST",
+          "name": "历史",
+          "gpa": 3.8
+        },
+        {
+          "code": "ECO",
+          "name": "经济",
+          "gpa": 4
+        },
+        {
+          "code": "CS",
+          "name": "计算机",
+          "gpa": 4
+        }
+      ],
+      "gradeHistory": [],
+      "lastUpdated": "2026-06-01T06:51:55.185Z"
+    },
+    "lastUpdated": "2026-06-01T06:51:55.504Z"
+  }
+]

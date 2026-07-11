@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>AI Academic Navigator 学业导航</title>
+  <style>
+    :root {
+      --wx-green: #07C160;
+      --wx-bg: #EDEDED;
+      --wx-card: #FFFFFF;
+      --wx-text: #353535;
+      --wx-text-secondary: #999999;
+      --wx-link: #576B95;
+      --wx-red: #FA5151;
+      --wx-orange: #FA9D3B;
+      --wx-blue: #10AEFF;
+      --wx-border: #E5E5E5;
+      --primary: #4F46E5;
+      --primary-light: #818CF8;
+      --radius: 8px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--wx-bg);
+      color: var(--wx-text);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: calc(60px + var(--safe-bottom));
+    }
+    a { color: var(--wx-link); text-decoration: none; }
+
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: white;
+      border-bottom: 0.5px solid var(--wx-border);
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 16px;
+    }
+    .navbar-title { font-size: 17px; font-weight: 600; flex: 1; text-align: center; }
+    .navbar-action { font-size: 14px; color: var(--wx-link); cursor: pointer; min-width: 44px; text-align: center; }
+    .navbar-action.red { color: var(--wx-red); }
+
+    .page { padding-top: 44px; display: none; }
+    .page.active { display: block; }
+
+    .section-header { padding: 12px 16px 6px; font-size: 13px; color: var(--wx-text-secondary); }
+    .cell-group { background: white; margin-bottom: 8px; }
+    .cell-group-title { padding: 16px 16px 4px; font-size: 15px; font-weight: 600; }
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      min-height: 48px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .cell::after {
+      content: '';
+      position: absolute;
+      left: 16px; right: 0; bottom: 0;
+      height: 0.5px;
+      background: var(--wx-border);
+    }
+    .cell:last-child::after { display: none; }
+    .cell-label { flex-shrink: 0; min-width: 80px; color: var(--wx-text-secondary); font-size: 14px; }
+    .cell-value { flex: 1; text-align: right; font-size: 14px; }
+    .cell-input { flex: 1; text-align: right; border: none; font-size: 14px; outline: none; color: var(--wx-text); background: transparent; padding: 0; }
+    .cell-select { flex: 1; text-align: right; border: none; font-size: 14px; outline: none; color: var(--wx-text); background: transparent; direction: rtl; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      background: #F0F0F0;
+      color: #666;
+    }
+    .tag.green { background: #ECFDF5; color: #065F46; }
+    .tag.red { background: #FEF2F2; color: #991B1B; }
+    .tag.blue { background: #EFF6FF; color: #1E40AF; }
+    .tag.amber { background: #FFFBEB; color: #92400E; }
+    .tag.purple { background: #F5F3FF; color: #5B21B6; }
+
+    .btn-group { padding: 16px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.15s;
+      font-family: inherit;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn-primary { background: var(--wx-green); color: white; }
+    .btn-secondary { background: white; color: var(--wx-text); border: 0.5px solid var(--wx-border); }
+    .btn-purple { background: var(--primary); color: white; }
+    .btn-sm { padding: 10px; font-size: 14px; width: auto; display: inline-block; }
+    .btn-outline-green { background: transparent; color: var(--wx-green); border: 1px solid var(--wx-green); }
+    .btn-danger { background: var(--wx-red); color: white; }
+
+    .article-card {
+      background: white;
+      border-radius: var(--radius);
+      margin: 8px 12px;
+      padding: 16px;
+    }
+    .article-card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .article-card-title .icon { font-size: 18px; }
+    .article-card p { font-size: 14px; color: #555; line-height: 1.7; }
+
+    .gpa-ring { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+    .gpa-ring-value { font-size: 36px; font-weight: 800; color: var(--primary); line-height: 1; }
+    .gpa-ring-label { font-size: 13px; color: var(--wx-text-secondary); }
+    .gpa-ring-bar { flex: 1; height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; }
+    .gpa-ring-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+    .gpa-ring-fill.predicted { background: var(--wx-green); }
+    .gpa-ring-fill.target { background: var(--wx-orange); }
+
+    .subject-grid { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+    .subject-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .subject-card:active { opacity: 0.7; }
+    .subject-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .subject-info { flex: 1; min-width: 0; }
+    .subject-name { font-weight: 600; font-size: 15px; }
+    .subject-detail { font-size: 12px; color: var(--wx-text-secondary); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .subject-gpa { text-align: right; flex-shrink: 0; }
+    .subject-gpa .value { font-size: 18px; font-weight: 700; }
+    .subject-gpa .trend { font-size: 12px; }
+    .subject-gpa .trend.up { color: var(--wx-green); }
+    .subject-gpa .trend.down { color: var(--wx-red); }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      margin: 8px 0;
+    }
+    .chart-container canvas {
+      width: 100% !important;
+      height: auto !important;
+      border-radius: 4px;
+    }
+
+    .gap-card {
+      background: #FFF8F0;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 6px 0;
+      border-left: 3px solid var(--wx-orange);
+    }
+    .gap-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .gap-card p, .gap-card li { font-size: 13px; color: #555; line-height: 1.6; }
+    .gap-card ul { padding-left: 16px; }
+
+    .tabs {
+      display: flex;
+      background: white;
+      border-bottom: 0.5px solid var(--wx-border);
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      font-size: 14px;
+      color: var(--wx-text-secondary);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab.active { color: var(--wx-green); border-bottom-color: var(--wx-green); font-weight: 600; }
+    .tab-content { display: none; padding: 8px 12px; }
+    .tab-content.active { display: block; }
+
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.85);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .loading-overlay.show { display: flex; }
+    .wx-loading { font-size: 14px; color: var(--wx-text-secondary); margin-top: 12px; }
+    .wx-spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #E5E7EB;
+      border-top-color: var(--wx-green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .bottom-tab {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      border-top: 0.5px solid var(--wx-border);
+      display: flex;
+      padding-bottom: var(--safe-bottom);
+      z-index: 99;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 4px;
+      font-size: 10px;
+      color: var(--wx-text-secondary);
+      cursor: pointer;
+    }
+    .tab-item.active { color: var(--wx-green); }
+    .tab-item svg { width: 24px; height: 24px; margin-bottom: 2px; }
+
+    .toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.75);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--wx-text-secondary);
+    }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    .highlight { color: var(--primary); font-weight: 600; }
+    .mt-8 { margin-top: 8px; }
+    .mb-8 { margin-bottom: 8px; }
+    .flex { display: flex; align-items: center; gap: 8px; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-4 { gap: 4px; }
+    .gap-8 { gap: 8px; }
+    .text-center { text-align: center; }
+    .text-sm { font-size: 13px; color: var(--wx-text-secondary); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .status-dot.green { background: var(--wx-green); }
+    .status-dot.red { background: var(--wx-red); }
+    .status-dot.amber { background: var(--wx-orange); }
+
+    .subject-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+    }
+    .subject-input-row label { min-width: 56px; font-size: 14px; font-weight: 500; }
+    .subject-input-row input {
+      flex: 1;
+      border: 0.5px solid var(--wx-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+      background: #FAFAFA;
+    }
+    .subject-input-row input:focus { border-color: var(--wx-green); background: white; }
+
+    .delete-btn { color: var(--wx-red); font-size: 18px; cursor: pointer; padding: 4px; }
+
+    .comp-item {
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--wx-border);
+    }
+    .comp-item:last-child { border-bottom: none; }
+    .comp-name { font-weight: 600; font-size: 14px; }
+    .comp-desc { font-size: 12px; color: var(--wx-text-secondary); margin-top: 2px; }
+
+    .year-plan-card {
+      background: var(--wx-bg);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 6px 0;
+    }
+    .year-plan-card h4 { font-size: 14px; font-weight: 600; }
+    .year-plan-card p { font-size: 12px; color: #555; margin-top: 4px; }
+
+    .history-entry {
+      background: #FAFAFA;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 4px 0;
+      border-left: 3px solid var(--primary-light);
+    }
+    .history-entry .term-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .history-entry .grade-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 2px 0;
+      flex-wrap: wrap;
+    }
+    .history-entry .grade-row input {
+      width: 60px;
+      border: 0.5px solid var(--wx-border);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 12px;
+      background: white;
+    }
+    .history-delete { color: var(--wx-red); font-size: 14px; cursor: pointer; padding: 2px 6px; }
+
+    .target-adjustment-badge {
+      background: #EEF2FF;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 6px 0;
+      font-size: 13px;
+      border-left: 3px solid var(--primary);
+    }
+    .target-adjustment-badge strong { color: var(--primary); }
+
+    .sub-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sub-tab {
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      background: #F0F0F0;
+      color: #666;
+      flex-shrink: 0;
+    }
+    .sub-tab.active { background: var(--wx-green); color: white; }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: #666;
+      margin: 6px 0;
+    }
+    .chart-legend span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ===== Auth Overlay ===== */
+    #auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--wx-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    #auth-overlay.hidden { display: none; }
+    .auth-box {
+      background: white;
+      border-radius: 12px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .auth-box h2 {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .auth-box p.sub {
+      text-align: center;
+      color: var(--wx-text-secondary);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .auth-field {
+      margin-bottom: 16px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #666;
+    }
+    .auth-field input {
+      width: 100%;
+      border: 0.5px solid var(--wx-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+      background: #FAFAFA;
+    }
+    .auth-field input:focus { border-color: var(--wx-green); background: white; }
+    .auth-error {
+      background: #FEF2F2;
+      color: var(--wx-red);
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .auth-switch {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--wx-text-secondary);
+    }
+    .auth-switch a {
+      color: var(--wx-green);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .auth-logo {
+      font-size: 48px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* ===== Knowledge Page ===== */
+    .kb-chat {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 44px - 60px - var(--safe-bottom));
+      max-height: calc(100vh - 44px - 60px - var(--safe-bottom));
+    }
+    .kb-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .kb-msg {
+      display: flex;
+      gap: 8px;
+      max-width: 85%;
+    }
+    .kb-msg.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .kb-msg.bot { align-self: flex-start; }
+    .kb-msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .kb-msg.user .kb-msg-avatar { background: var(--wx-green); color: white; }
+    .kb-msg.bot .kb-msg-avatar { background: var(--primary); color: white; }
+    .kb-msg-bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .kb-msg.user .kb-msg-bubble {
+      background: var(--wx-green);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .kb-msg.bot .kb-msg-bubble {
+      background: white;
+      border: 0.5px solid var(--wx-border);
+      border-bottom-left-radius: 4px;
+    }
+    .kb-chat-input {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 0.5px solid var(--wx-border);
+      background: white;
+    }
+    .kb-chat-input input {
+      flex: 1;
+      border: 0.5px solid var(--wx-border);
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+    }
+    .kb-chat-input button {
+      width: 40px; height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: var(--wx-green);
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kb-chat-input button:active { opacity: 0.7; }
+    .kb-typing .kb-msg-bubble { min-width: 60px; }
+    .kb-typing-dots { display: flex; gap: 4px; align-items: center; }
+    .kb-typing-dots span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #999;
+      animation: kbTyping 1.2s infinite;
+    }
+    .kb-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .kb-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes kbTyping {
+      0%, 60%, 100% { opacity: 0.3; }
+      30% { opacity: 1; }
+    }
+
+    /* Knowledge Browser */
+    .kb-browser {
+      padding: 8px 12px;
+    }
+    .kb-category {
+      background: white;
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .kb-category-header {
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kb-category-header:active { opacity: 0.7; }
+    .kb-category-body {
+      display: none;
+      padding: 0 16px 16px;
+    }
+    .kb-category-body.open { display: block; }
+    .kb-category-item {
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--wx-border);
+    }
+    .kb-category-item:last-child { border-bottom: none; }
+    .kb-item-title { font-weight: 600; font-size: 13px; color: var(--primary); }
+    .kb-item-content { font-size: 12px; color: #555; line-height: 1.5; margin-top: 4px; }
+    .kb-item-tags { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .kb-search-bar {
+      padding: 8px 12px;
+    }
+    .kb-search-bar input {
+      width: 100%;
+      border: 0.5px solid var(--wx-border);
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+      background: white;
+    }
+
+    /* Draggable hint */
+    .drag-hint {
+      font-size: 11px;
+      color: var(--wx-text-secondary);
+      text-align: center;
+      padding: 2px 0;
+    }
+    .chart-save-btn {
+      display: none;
+      margin: 4px auto;
+      text-align: center;
+    }
+    .chart-save-btn.show { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <span class="navbar-action" id="nav-back" onclick="switchTab('profile')" style="display:contents">←</span>
+  <span class="navbar-title" id="nav-title">🎓 学业导航</span>
+  <span class="navbar-action red" id="nav-logout" onclick="logout()">退出</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="loading-overlay" id="loading">
+  <div class="wx-spinner"></div>
+  <div class="wx-loading">正在加载...</div>
+</div>
+
+<!-- ========== AUTH OVERLAY ========== -->
+<div id="auth-overlay">
+  <div class="auth-box" id="auth-login-box">
+    <div class="auth-logo">🎓</div>
+    <h2>学业导航</h2>
+    <p class="sub">AI Academic Navigator — 登录您的账号</p>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="auth-field">
+      <label>邮箱</label>
+      <input type="email" id="auth-email" placeholder="your@email.com">
+    </div>
+    <div class="auth-field">
+      <label>密码</label>
+      <input type="password" id="auth-password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">登录</button>
+    <div class="auth-switch">还没有账号？<a onclick="showRegister()">立即注册</a></div>
+  </div>
+  <div class="auth-box" id="auth-register-box" style="display:none">
+    <div class="auth-logo">🎓</div>
+    <h2>创建账号</h2>
+    <p class="sub">注册后您的所有数据将保存在服务器</p>
+    <div class="auth-error" id="auth-reg-error"></div>
+    <div class="auth-field">
+      <label>邮箱</label>
+      <input type="email" id="reg-email" placeholder="your@email.com">
+    </div>
+    <div class="auth-field">
+      <label>昵称（可选）</label>
+      <input type="text" id="reg-name" placeholder="你的名字">
+    </div>
+    <div class="auth-field">
+      <label>密码</label>
+      <input type="password" id="reg-password" placeholder="至少4位" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <button class="btn btn-primary" onclick="doRegister()">注册</button>
+    <div class="auth-switch">已有账号？<a onclick="showLogin()">去登录</a></div>
+  </div>
+</div>
+
+<!-- ========== PAGE 1: PROFILE ========== -->
+<div class="page active" id="page-profile">
+  <div class="section-header">学生信息</div>
+  <div class="cell-group">
+    <div class="cell">
+      <span class="cell-label">姓名</span>
+      <input class="cell-input" id="student-name" placeholder="请输入姓名" style="text-align:right">
+    </div>
+    <div class="cell">
+      <span class="cell-label">年级</span>
+      <select class="cell-select" id="grade-level">
+        <option value="7">Grade 7</option><option value="8">Grade 8</option>
+        <option value="9">Grade 9</option><option value="10" selected>Grade 10</option>
+        <option value="11">Grade 11</option><option value="12">Grade 12</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-header">升学目标</div>
+  <div class="cell-group">
+    <div class="cell">
+      <span class="cell-label">目标国家</span>
+      <select class="cell-select" id="target-country">
+        <option value="US">🇺🇸 美国</option><option value="UK">🇬🇧 英国</option>
+        <option value="HK">🇭🇰 香港</option><option value="AU">🇦🇺 澳洲</option>
+        <option value="CA">🇨🇦 加拿大</option><option value="SG">🇸🇬 新加坡</option>
+      </select>
+    </div>
+    <div class="cell">
+      <span class="cell-label">目标大学层次</span>
+      <select class="cell-select" id="target-tier">
+        <option value="elite">顶尖 (Top 20 / G5)</option>
+        <option value="selective" selected>优秀 (Top 50 / Russell)</option>
+        <option value="good">良好 (Top 100)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-header">人格特性评估</div>
+  <div class="cell-group">
+    <div class="cell" onclick="showHollandPicker()">
+      <span class="cell-label">Holland</span>
+      <span class="cell-value" id="holland-display" style="color:#999">点击选择</span>
+      <span style="margin-left:4px;color:#ccc">›</span>
+    </div>
+    <div class="cell">
+      <span class="cell-label">MBTI</span>
+      <select class="cell-select" id="mbti-type">
+        <option value="INTJ">INTJ 建筑师</option><option value="INTP">INTP 逻辑学家</option>
+        <option value="ENTJ">ENTJ 指挥官</option><option value="ENTP">ENTP 辩论家</option>
+        <option value="INFJ">INFJ 提倡者</option><option value="INFP">INFP 调停者</option>
+        <option value="ENFJ">ENFJ 主人公</option><option value="ENFP">ENFP 活动家</option>
+        <option value="ISTJ">ISTJ 物流师</option><option value="ISFJ">ISFJ 守卫者</option>
+        <option value="ESTJ">ESTJ 总经理</option><option value="ESFJ">ESFJ 执政官</option>
+        <option value="ISTP">ISTP 鉴赏家</option><option value="ISFP">ISFP 探险家</option>
+        <option value="ESTP">ESTP 企业家</option><option value="ESFP">ESFP 表演者</option>
+      </select>
+    </div>
+    <div class="cell">
+      <span class="cell-label">学习习惯</span>
+      <select class="cell-select" id="study-habit">
+        <option value="high">高强度 (每周20h+)</option>
+        <option value="medium" selected>中等 (12-20h/周)</option>
+        <option value="low">低强度 (&lt;12h/周)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-header">📊 分学科成绩录入</div>
+  <div class="cell-group" id="subject-inputs">
+    <div class="cell-group-title">当前学期成绩 (GPA: 0.0 - 4.0)</div>
+    <div style="padding:0 16px 8px" id="subject-current-list"></div>
+    <div style="padding:0 16px 8px">
+      <button class="btn btn-sm btn-secondary" onclick="addSubjectRow()">+ 添加科目</button>
+    </div>
+  </div>
+
+  <div class="section-header">📜 学期历史成绩</div>
+  <div class="cell-group">
+    <div class="cell-group-title">按学期录入各科历史成绩（可拖动曲线图上的点调整）</div>
+    <div style="padding:0 16px 8px" id="history-entries"></div>
+    <div style="padding:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-secondary" onclick="addHistoryTerm()">+ 添加学期</button>
+      <button class="btn btn-sm btn-outline-green" onclick="autoFillHistory()">🤖 自动推测历史</button>
+    </div>
+  </div>
+
+  <div class="btn-group" style="padding-top:4px">
+    <button class="btn btn-purple" onclick="saveToServer()" style="margin-bottom:8px">💾 保存到服务器</button>
+    <button class="btn btn-primary" onclick="submitAll()">🚀 生成完整学业规划</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 2: DASHBOARD ========== -->
+<div class="page" id="page-dashboard">
+  <div id="dashboard-content">
+    <div class="empty-state" id="dash-empty">
+      <div class="emoji">📊</div>
+      <p>请先在「个人资料」页填写信息并生成规划</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 3: RECOMMENDATIONS ========== -->
+<div class="page" id="page-recommend">
+  <div id="recommend-content">
+    <div class="empty-state">
+      <div class="emoji">📋</div>
+      <p>请先在「个人资料」页生成完整的学业规划</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 4: KNOWLEDGE (升学百科) ========== -->
+<div class="page" id="page-knowledge">
+  <div class="tabs" style="position:sticky;top:44px;z-index:50;">
+    <div class="tab active" onclick="switchKnowledgeTab('chat')">💬 AI问答</div>
+    <div class="tab" onclick="switchKnowledgeTab('browse')">📚 知识库</div>
+  </div>
+  <div id="kb-chat-tab" class="tab-content active">
+    <div class="kb-chat">
+      <div class="kb-chat-messages" id="kb-chat-messages">
+        <div class="kb-msg bot">
+          <div class="kb-msg-avatar">📖</div>
+          <div class="kb-msg-bubble">您好！我是升学百科AI助手。您可以问我关于留学申请、大学排名、竞赛、学习方法等任何问题，我会根据知识库为您解答！</div>
+        </div>
+      </div>
+      <div class="kb-chat-input">
+        <input type="text" id="kb-input" placeholder="输入您的问题..." onkeydown="if(event.key==='Enter')askKnowledge()">
+        <button onclick="askKnowledge()">➤</button>
+      </div>
+    </div>
+  </div>
+  <div id="kb-browse-tab" class="tab-content">
+    <div class="kb-search-bar">
+      <input type="text" id="kb-search" placeholder="🔍 搜索知识库..." oninput="filterKnowledgeBase()">
+    </div>
+    <div class="kb-browser" id="kb-browser-content"></div>
+  </div>
+</div>
+
+<!-- Knowledge Detail Modal -->
+<div class="modal-overlay" id="kb-detail-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;" onclick="if(event.target===this)closeKbDetail()">
+  <div class="modal-container" style="position:absolute;top:0;left:0;width:100%;height:100%;background:white;overflow-y:auto;border-radius:0;">
+    <div class="modal-header" style="position:sticky;top:0;background:white;z-index:10;padding:12px 16px;border-bottom:0.5px solid var(--wx-border);display:flex;align-items:center;gap:8px;">
+      <button onclick="closeKbDetail()" style="background:none;border:none;font-size:20px;padding:4px 8px;cursor:pointer;">←</button>
+      <div>
+        <div id="kb-detail-title" style="font-weight:600;font-size:16px;"></div>
+        <div id="kb-detail-category" style="font-size:12px;color:#999;"></div>
+      </div>
+    </div>
+    <div id="kb-detail-content" style="padding:16px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;"></div>
+  </div>
+</div>
+
+<!-- Bottom Tab -->
+<div class="bottom-tab">
+  <div class="tab-item active" onclick="switchTab('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>个人资料</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('dashboard')" id="tab-dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>成绩看板</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('recommend')" id="tab-recommend">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <span>规划推荐</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('knowledge')" id="tab-knowledge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>升学百科</span>
+  </div>
+</div>
+
+<!-- Holland Picker Modal -->
+<div id="holland-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:500;align-items:center;justify-content:center;padding:32px;">
+  <div style="background:white;border-radius:12px;padding:20px;max-width:340px;width:100%;">
+    <h3 style="font-size:16px;margin-bottom:12px;">选择 Holland 职业类型</h3>
+    <div id="holland-options" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-sm btn-secondary" style="flex:1" onclick="closeHollandPicker()">取消</button>
+      <button class="btn btn-sm btn-primary" style="flex:1" onclick="confirmHolland()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================================================================
+// STATE
+// ===================================================================
+let state = {
+  hollandType: null,
+  activeDashboard: false,
+  dashData: null,
+  recommendData: null,
+  currentTermLabel: '当前'
+};
+
+// Auth
+let authToken = localStorage.getItem('auth_token') || '';
+let authEmail = localStorage.getItem('auth_email') || '';
+
+// ===================================================================
+// SUBJECT DEFINITIONS
+// ===================================================================
+const DEFAULT_SUBJECTS = [
+  { code: 'MATH', name: '数学' }, { code: 'PHYS', name: '物理' },
+  { code: 'CHEM', name: '化学' }, { code: 'BIO', name: '生物' },
+  { code: 'ENG', name: '英语' }, { code: 'HIST', name: '历史' },
+  { code: 'ECO', name: '经济' }, { code: 'CS', name: '计算机' }
+];
+
+let subjectRows = DEFAULT_SUBJECTS.map(s => ({ ...s, gpa: 3.0 }));
+let gradeHistory = [];
+
+// ===================================================================
+// SUBJECT HELPERS
+// ===================================================================
+function getSubjectColor(code) {
+  const colors = { MATH:'#EEF2FF', PHYS:'#FEF3C7', CHEM:'#ECFDF5', BIO:'#FDF2F8', ENG:'#F0F9FF', HIST:'#FFF7ED', ECO:'#F5F3FF', CS:'#F0FDF4' };
+  return colors[code] || '#F3F4F6';
+}
+function getSubjectEmoji(code) {
+  const emojis = { MATH:'🔢', PHYS:'⚛️', CHEM:'🧪', BIO:'🧬', ENG:'📖', HIST:'🏛️', ECO:'📊', CS:'💻' };
+  return emojis[code] || '📚';
+}
+function getCountryName(code) {
+  const names = { US:'🇺🇸 美国', UK:'🇬🇧 英国', HK:'🇭🇰 香港', AU:'🇦🇺 澳洲', CA:'🇨🇦 加拿大', SG:'🇸🇬 新加坡' };
+  return names[code] || code;
+}
+
+// ===================================================================
+// AUTH
+// ===================================================================
+async function checkAuth() {
+  if (!authToken) {
+    document.getElementById('auth-overlay').classList.remove('hidden');
+    return false;
+  }
+  try {
+    const res = await fetch('/api/auth/verify', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    if (!res.ok) {
+      throw new Error('invalid');
+    }
+    const data = await res.json();
+    document.getElementById('auth-overlay').classList.add('hidden');
+    document.getElementById('nav-title').textContent = '🎓 ' + (data.name || data.email);
+    // Load user profile
+    await loadUserProfile();
+    return true;
+  } catch (e) {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_email');
+    authToken = '';
+    document.getElementById('auth-overlay').classList.remove('hidden');
+    return false;
+  }
+}
+
+async function doLogin() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl = document.getElementById('auth-error');
+  errEl.style.display = 'none';
+  if (!email || !password) {
+    errEl.textContent = '请输入邮箱和密码';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errEl.textContent = data.error || '登录失败';
+      errEl.style.display = 'block';
+      return;
+    }
+    authToken = data.token;
+    authEmail = data.email;
+    localStorage.setItem('auth_token', authToken);
+    localStorage.setItem('auth_email', authEmail);
+    document.getElementById('nav-title').textContent = '🎓 ' + (data.name || data.email);
+    document.getElementById('auth-overlay').classList.add('hidden');
+    await loadUserProfile();
+    showToast('✅ 登录成功');
+  } catch (e) {
+    errEl.textContent = '网络错误，请检查连接';
+    errEl.style.display = 'block';
+  }
+}
+
+async function doRegister() {
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const name = document.getElementById('reg-name').value.trim();
+  const errEl = document.getElementById('auth-reg-error');
+  errEl.style.display = 'none';
+  if (!email || !password) {
+    errEl.textContent = '邮箱和密码不能为空';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, name })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errEl.textContent = data.error || '注册失败';
+      errEl.style.display = 'block';
+      return;
+    }
+    authToken = data.token;
+    authEmail = data.email;
+    localStorage.setItem('auth_token', authToken);
+    localStorage.setItem('auth_email', authEmail);
+    document.getElementById('nav-title').textContent = '🎓 ' + (data.name || data.email);
+    document.getElementById('auth-overlay').classList.add('hidden');
+    await loadUserProfile();
+    showToast('✅ 注册成功');
+  } catch (e) {
+    errEl.textContent = '网络错误，请检查连接';
+    errEl.style.display = 'block';
+  }
+}
+
+function showRegister() {
+  document.getElementById('auth-login-box').style.display = 'none';
+  document.getElementById('auth-register-box').style.display = 'block';
+}
+function showLogin() {
+  document.getElementById('auth-login-box').style.display = 'block';
+  document.getElementById('auth-register-box').style.display = 'none';
+}
+function logout() {
+  localStorage.removeItem('auth_token');
+  localStorage.removeItem('auth_email');
+  authToken = '';
+  authEmail = '';
+  document.getElementById('auth-overlay').classList.remove('hidden');
+  document.getElementById('auth-email').value = '';
+  document.getElementById('auth-password').value = '';
+  showToast('已退出登录');
+}
+
+// ===================================================================
+// SERVER PERSISTENCE
+// ===================================================================
+function collectProfileData() {
+  const name = document.getElementById('student-name').value.trim() || '学生';
+  const targetCountry = document.getElementById('target-country').value;
+  const targetTier = document.getElementById('target-tier').value;
+  const gradeLevel = document.getElementById('grade-level').value;
+  const studyHabit = document.getElementById('study-habit').value;
+  const mbti = document.getElementById('mbti-type').value;
+  return {
+    name,
+    hollandType: state.hollandType,
+    mbti,
+    targetCountry,
+    targetTier,
+    gradeLevel,
+    studyHabit,
+    subjects: subjectRows,
+    gradeHistory,
+    lastUpdated: new Date().toISOString()
+  };
+}
+
+async function saveToServer() {
+  const profile = collectProfileData();
+  try {
+    const res = await fetch('/api/user/profile', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + authToken
+      },
+      body: JSON.stringify(profile)
+    });
+    if (res.ok) {
+      showToast('✅ 数据已保存到服务器');
+    } else {
+      showToast('❌ 保存失败，请重新登录');
+    }
+  } catch (e) {
+    showToast('❌ 网络错误');
+  }
+}
+
+async function loadUserProfile() {
+  try {
+    const res = await fetch('/api/user/profile', {
+      headers: { 'Authorization': 'Bearer ' + authToken }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const p = data.profileData || data.profile;
+    if (!p || !p.subjects) return;
+
+    document.getElementById('student-name').value = p.name || '';
+    if (p.gradeLevel) document.getElementById('grade-level').value = p.gradeLevel;
+    if (p.targetCountry) document.getElementById('target-country').value = p.targetCountry;
+    if (p.targetTier) document.getElementById('target-tier').value = p.targetTier;
+    if (p.studyHabit) document.getElementById('study-habit').value = p.studyHabit;
+    if (p.mbti) document.getElementById('mbti-type').value = p.mbti;
+    if (p.hollandType) {
+      state.hollandType = p.hollandType;
+      const h = HOLLAND_DATA.find(x => x.code === p.hollandType);
+      if (h) {
+        document.getElementById('holland-display').textContent = h.code + ' · ' + h.label;
+        document.getElementById('holland-display').style.color = '#353535';
+      }
+    }
+    if (p.subjects) {
+      subjectRows = p.subjects;
+      renderSubjectRows();
+    }
+    if (p.gradeHistory) {
+      gradeHistory = p.gradeHistory;
+      renderHistoryEntries();
+    }
+  } catch (e) {
+    console.error('Load profile error:', e);
+  }
+}
+
+// ===================================================================
+// HOLLAND PICKER
+// ===================================================================
+const HOLLAND_DATA = [
+  { code: 'R', label: '现实型 Realistic', desc: '动手实践、户外、机械', color: '#10B981' },
+  { code: 'I', label: '研究型 Investigative', desc: '分析思考、科学探索', color: '#3B82F6' },
+  { code: 'A', label: '艺术型 Artistic', desc: '创意表达、审美敏感', color: '#EC4899' },
+  { code: 'S', label: '社会型 Social', desc: '助人教育、沟通协调', color: '#F59E0B' },
+  { code: 'E', label: '企业型 Enterprising', desc: '领导决策、商业洞察', color: '#EF4444' },
+  { code: 'C', label: '常规型 Conventional', desc: '组织条理、规则遵循', color: '#8B5CF6' }
+];
+let tempHolland = null;
+
+function showHollandPicker() {
+  tempHolland = state.hollandType;
+  const container = document.getElementById('holland-options');
+  container.innerHTML = HOLLAND_DATA.map(h => `
+    <div onclick="tempHolland='${h.code}';document.querySelectorAll('.holl-opt').forEach(e=>e.style.background='transparent');this.style.background='#F0FDF4'" 
+         class="holl-opt" style="padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px;border:0.5px solid #E5E7EB;">
+      <span style="width:24px;height:24px;border-radius:50%;background:${h.color};display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">${h.code}</span>
+      <div><div style="font-weight:600;font-size:14px;">${h.label}</div><div style="font-size:12px;color:#888;">${h.desc}</div></div>
+    </div>
+  `).join('');
+  document.getElementById('holland-modal').style.display = 'flex';
+}
+function closeHollandPicker() { document.getElementById('holland-modal').style.display = 'none'; }
+function confirmHolland() {
+  if (tempHolland) {
+    state.hollandType = tempHolland;
+    const h = HOLLAND_DATA.find(x => x.code === tempHolland);
+    document.getElementById('holland-display').textContent = h.code + ' · ' + h.label;
+    document.getElementById('holland-display').style.color = '#353535';
+  }
+  closeHollandPicker();
+}
+
+// ===================================================================
+// CURRENT SUBJECT ROWS
+// ===================================================================
+function renderSubjectRows() {
+  const container = document.getElementById('subject-current-list');
+  container.innerHTML = subjectRows.map((s, i) => `
+    <div class="subject-input-row">
+      <label>${s.name}</label>
+      <input type="number" step="0.1" min="0" max="4.0" value="${s.gpa}" 
+             onchange="subjectRows[${i}].gpa = parseFloat(this.value) || 0" placeholder="0.0-4.0">
+      <span class="delete-btn" onclick="removeSubject(${i})" ${subjectRows.length <= 1 ? 'style="display:none"' : ''}>✕</span>
+    </div>
+  `).join('');
+}
+renderSubjectRows();
+
+function addSubjectRow() {
+  subjectRows.push({ code: 'CUS', name: '自定义', gpa: 3.0 });
+  renderSubjectRows();
+}
+function removeSubject(i) {
+  if (subjectRows.length <= 1) return;
+  subjectRows.splice(i, 1);
+  renderSubjectRows();
+}
+
+// ===================================================================
+// TERM NAMES
+// ===================================================================
+function generateTermName(index) {
+  const grade = 9 + Math.floor(index / 2);
+  const sem = (index % 2) + 1;
+  return 'G' + grade + ' Sem' + sem;
+}
+
+// ===================================================================
+// HISTORY TERM ENTRIES
+// ===================================================================
+function renderHistoryEntries() {
+  const container = document.getElementById('history-entries');
+  if (gradeHistory.length === 0) {
+    container.innerHTML = '<div style="font-size:13px;color:#999;text-align:center;padding:16px;">暂无历史记录，点击下方「添加学期」录入各学期成绩</div>';
+    return;
+  }
+  container.innerHTML = gradeHistory.map((term, ti) => {
+    const termLabel = term.label || generateTermName(ti);
+    return '<div class="history-entry">' +
+      '<div class="flex" style="justify-content:space-between;">' +
+        '<span class="term-label">📅 ' + termLabel + '</span>' +
+        '<span class="history-delete" onclick="deleteHistoryTerm(' + ti + ')">✕ 删除</span>' +
+      '</div>' +
+      '<div id="history-subjects-' + ti + '">' +
+        term.subjects.map((s, si) => {
+          return '<div class="grade-row">' +
+            '<span style="min-width:40px;">' + s.name + ':</span>' +
+            '<input type="number" step="0.1" min="0" max="4.0" value="' + s.gpa + '" onchange="updateHistoryGrade(' + ti + ',' + si + ', this.value)">' +
+            '<span style="font-size:11px;color:#999;">(' + s.code + ')</span>' +
+            '<span class="history-delete" onclick="removeHistorySubject(' + ti + ',' + si + ')">✕</span>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<button class="btn btn-sm btn-secondary" style="margin-top:6px;font-size:11px;width:auto;" onclick="addHistorySubject(' + ti + ')">+ 科目</button>' +
+    '</div>';
+  }).join('');
+}
+renderHistoryEntries();
+
+function addHistoryTerm() {
+  const subjects = DEFAULT_SUBJECTS.map(s => ({ code: s.code, name: s.name, gpa: 3.0 }));
+  const label = generateTermName(gradeHistory.length);
+  gradeHistory.push({ label, subjects });
+  renderHistoryEntries();
+}
+function deleteHistoryTerm(index) {
+  gradeHistory.splice(index, 1);
+  renderHistoryEntries();
+}
+function updateHistoryGrade(termIndex, subjIndex, value) {
+  gradeHistory[termIndex].subjects[subjIndex].gpa = parseFloat(value) || 0;
+}
+function removeHistorySubject(termIndex, subjIndex) {
+  if (gradeHistory[termIndex].subjects.length <= 1) return;
+  gradeHistory[termIndex].subjects.splice(subjIndex, 1);
+  renderHistoryEntries();
+}
+function addHistorySubject(termIndex) {
+  gradeHistory[termIndex].subjects.push({ code: '_OTHER', name: '自定义', gpa: 3.0 });
+  renderHistoryEntries();
+}
+function autoFillHistory() {
+  const currentGrade = parseInt(document.getElementById('grade-level').value) || 10;
+  const currentSubjects = subjectRows.filter(s => s.gpa > 0);
+  if (currentSubjects.length === 0) return;
+  const newHistory = [];
+  for (let g = 7; g < currentGrade; g++) {
+    for (let sem = 1; sem <= 2; sem++) {
+      const label = 'G' + g + ' Sem' + sem;
+      const subjects = currentSubjects.map(s => {
+        const progressFactor = (g - 7) / Math.max(1, currentGrade - 7);
+        const baseGPA = 2.5 + progressFactor * 1.2;
+        const gpa = Math.max(1.0, Math.min(4.0, Math.round((baseGPA + (Math.random() - 0.3) * 0.4) * 100) / 100));
+        return { code: s.code, name: s.name, gpa };
+      });
+      newHistory.push({ label, subjects });
+    }
+  }
+  gradeHistory = newHistory;
+  renderHistoryEntries();
+  showToast('✅ 已自动生成学期历史数据');
+}
+
+// ===================================================================
+// CHARTING: Draggable Line Chart
+// ===================================================================
+let dragState = null;
+
+function drawDraggableChart(canvasId, dataPoints, options = {}) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width;
+  const H = options.height || 200;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const padding = { top: 20, bottom: 30, left: 40, right: 20 };
+  const chartW = W - padding.left - padding.right;
+  const chartH = H - padding.top - padding.bottom;
+  let minY = options.minY !== undefined ? options.minY : 0;
+  let maxY = options.maxY !== undefined ? options.maxY : 4.0;
+
+  // Clear
+  ctx.fillStyle = '#FAFAFA';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = '#F0F0F0';
+  ctx.lineWidth = 0.5;
+  for (let g = 0; g <= 8; g++) {
+    const y = padding.top + chartH - (g / 8) * chartH;
+    ctx.beginPath(); ctx.moveTo(padding.left, y); ctx.lineTo(W - padding.right, y); ctx.stroke();
+  }
+
+  // Y-axis labels
+  ctx.fillStyle = '#999';
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.textAlign = 'right';
+  for (let g = 0; g <= 4; g++) {
+    const y = padding.top + chartH - (g / 4) * chartH;
+    ctx.fillText(g.toFixed(1), padding.left - 4, y + 3);
+  }
+
+  // Validate data
+  if (!dataPoints || dataPoints.length < 2) return;
+
+  // Determine which series to show
+  const allPoints = [];
+  dataPoints.forEach((p, i) => {
+    allPoints.push({ x: i, y: p.gpa, label: p.label, original: true });
+  });
+
+  // Draw shaded area under line
+  ctx.beginPath();
+  ctx.moveTo(padding.left, padding.top + chartH);
+  allPoints.forEach(p => {
+    const x = padding.left + (p.x / (dataPoints.length - 1)) * chartW;
+    const y = padding.top + chartH - ((p.y - minY) / (maxY - minY)) * chartH;
+    ctx.lineTo(x, y);
+  });
+  ctx.lineTo(padding.left + chartW, padding.top + chartH);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(79, 70, 229, 0.08)';
+  ctx.fill();
+
+  // Draw line
+  ctx.beginPath();
+  allPoints.forEach((p, i) => {
+    const x = padding.left + (p.x / (dataPoints.length - 1)) * chartW;
+    const y = padding.top + chartH - ((p.y - minY) / (maxY - minY)) * chartH;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#4F46E5';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Draw data points (draggable)
+  const pointRadius = 5;
+  allPoints.forEach((p, i) => {
+    const x = padding.left + (p.x / (dataPoints.length - 1)) * chartW;
+    const y = padding.top + chartH - ((p.y - minY) / (maxY - minY)) * chartH;
+    ctx.beginPath();
+    ctx.arc(x, y, pointRadius, 0, Math.PI * 2);
+    ctx.fillStyle = 'white';
+    ctx.fill();
+    ctx.strokeStyle = '#4F46E5';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Store pixel coords for drag detection
+    p.px = x;
+    p.py = y;
+  });
+
+  // X-axis labels
+  ctx.fillStyle = '#999';
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  const labelInterval = Math.max(1, Math.floor(dataPoints.length / 6));
+  dataPoints.forEach((p, i) => {
+    if (i % labelInterval === 0 || i === dataPoints.length - 1) {
+      const x = padding.left + (i / (dataPoints.length - 1)) * chartW;
+      ctx.fillText(p.label || '', x, H - 8);
+    }
+  });
+
+  // Drag hint
+  ctx.fillStyle = '#B0B0B0';
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('↕ 拖动数据点调整成绩', W/2, 12);
+
+  // Prediction line (green dashed)
+  if (allPoints.length >= 2 && options.showPrediction !== false) {
+    const vals = dataPoints.map(p => p.gpa);
+    const n = vals.length;
+    const xMean = (n - 1) / 2;
+    const yMean = vals.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) {
+      num += (i - xMean) * (vals[i] - yMean);
+      den += (i - xMean) * (i - xMean);
+    }
+    const slope = den > 0 ? num / den : 0;
+    const predicted = yMean + slope * n;
+    const predY = padding.top + chartH - ((Math.min(4.0, Math.max(0, predicted)) - minY) / (maxY - minY)) * chartH;
+
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#07C160';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padding.left + chartW, predY);
+    ctx.lineTo(padding.left + chartW + 30, predY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Prediction label
+    ctx.fillStyle = '#07C160';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('预测: ' + Math.round(predicted * 100) / 100, padding.left + chartW + 32, predY + 3);
+  }
+
+  // Target line (orange)
+  if (options.targetGPA !== undefined) {
+    const targetY = padding.top + chartH - ((options.targetGPA - minY) / (maxY - minY)) * chartH;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#FA9D3B';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, targetY);
+    ctx.lineTo(W - padding.right, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#FA9D3B';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('目标: ' + options.targetGPA.toFixed(2), W - padding.right - 2, targetY - 4);
+  }
+
+  // Store for drag handling
+  canvas._chartData = {
+    dataPoints,
+    padding, chartW, chartH, minY, maxY, W, H,
+    canvasId, options
+  };
+}
+
+// ===================================================================
+// DRAGGABLE CHART EVENT HANDLING
+// ===================================================================
+function handleChartMouseDown(canvas, e) {
+  if (!canvas._chartData) return;
+  const { dataPoints, padding, chartW, chartH, minY, maxY } = canvas._chartData;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX || e.touches?.[0]?.clientX || 0) - rect.left;
+  const my = (e.clientY || e.touches?.[0]?.clientY || 0) - rect.top;
+
+  // Find nearest point within threshold
+  let minDist = 20;
+  let nearestIdx = -1;
+  for (let i = 0; i < dataPoints.length; i++) {
+    const x = padding.left + (i / (dataPoints.length - 1)) * chartW;
+    const y = padding.top + chartH - ((dataPoints[i].gpa - minY) / (maxY - minY)) * chartH;
+    const dist = Math.sqrt((mx - x) ** 2 + (my - y) ** 2);
+    if (dist < minDist) {
+      minDist = dist;
+      nearestIdx = i;
+    }
+  }
+
+  if (nearestIdx >= 0) {
+    dragState = { canvas, idx: nearestIdx };
+    canvas.style.cursor = 'grabbing';
+    e.preventDefault();
+  }
+}
+
+function handleChartMouseMove(canvas, e) {
+  if (!canvas._chartData) return;
+  const { dataPoints, padding, chartW, chartH, minY, maxY } = canvas._chartData;
+
+  if (dragState && dragState.canvas === canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const my = (e.clientY || e.touches?.[0]?.clientY || 0) - rect.top;
+    // Clamp y
+    const yClamped = Math.max(padding.top, Math.min(padding.top + chartH, my));
+    // Convert to GPA
+    let newGPA = minY + ((padding.top + chartH - yClamped) / chartH) * (maxY - minY);
+    // Snap to 0.05
+    newGPA = Math.round(newGPA * 20) / 20;
+    newGPA = Math.max(0, Math.min(4.0, newGPA));
+
+    dataPoints[dragState.idx].gpa = newGPA;
+    // Re-draw
+    redrawChart(canvas);
+    e.preventDefault();
+  } else {
+    // Hover effect
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX || e.touches?.[0]?.clientX || 0) - rect.left;
+    const my = (e.clientY || e.touches?.[0]?.clientY || 0) - rect.top;
+    let near = false;
+    for (let i = 0; i < dataPoints.length; i++) {
+      const x = padding.left + (i / (dataPoints.length - 1)) * chartW;
+      const y = padding.top + chartH - ((dataPoints[i].gpa - minY) / (maxY - minY)) * chartH;
+      if (Math.sqrt((mx - x) ** 2 + (my - y) ** 2) < 20) { near = true; break; }
+    }
+    canvas.style.cursor = near ? 'grab' : 'default';
+  }
+}
+
+function handleChartMouseUp(canvas, e) {
+  if (dragState && dragState.canvas === canvas) {
+    const idx = dragState.idx;
+    // Update the gradeHistory from chart data
+    const chartLabel = canvas._chartData.dataPoints[idx].label;
+    updateHistoryFromChart(chartLabel, canvas._chartData.dataPoints[idx].gpa);
+    dragState = null;
+    canvas.style.cursor = 'default';
+    // Show save button
+    const saveBtn = canvas.parentElement.querySelector('.chart-save-btn');
+    if (saveBtn) saveBtn.classList.add('show');
+  }
+}
+
+function redrawChart(canvas) {
+  const cd = canvas._chartData;
+  drawDraggableChart(cd.canvasId, cd.dataPoints, cd.options);
+  // Re-attach events after redraw (canvas is same element)
+  canvas._chartData = cd; // preserve ref
+}
+
+function updateHistoryFromChart(label, newGPA) {
+  // Find matching history entry
+  for (let t = 0; t < gradeHistory.length; t++) {
+    if (gradeHistory[t].label === label || generateTermName(t) === label) {
+      // Update all subjects proportionally or just update the first one
+      // For simplicity, update the first subject or if we have subject context
+      const currentSubjects = document.querySelectorAll('.history-entry .grade-row input');
+      // We'll apply the change to the overall term as a general adjustment
+      gradeHistory[t].subjects.forEach(s => {
+        s.gpa = Math.max(0, Math.min(4.0, Math.round((s.gpa + (newGPA - 3.0)) * 20) / 20));
+      });
+      break;
+    }
+  }
+}
+
+// Hook canvas drag events
+function setupDragEvents(canvas) {
+  if (!canvas) return;
+  canvas.addEventListener('mousedown', (e) => handleChartMouseDown(canvas, e));
+  canvas.addEventListener('mousemove', (e) => handleChartMouseMove(canvas, e));
+  canvas.addEventListener('mouseup', (e) => handleChartMouseUp(canvas, e));
+  canvas.addEventListener('mouseleave', (e) => {
+    if (dragState && dragState.canvas === canvas) {
+      // Don't reset dragState on leave, mouseup handles it
+    }
+  });
+  canvas.addEventListener('touchstart', (e) => handleChartMouseDown(canvas, e), { passive: false });
+  canvas.addEventListener('touchmove', (e) => handleChartMouseMove(canvas, e), { passive: false });
+  canvas.addEventListener('touchend', (e) => handleChartMouseUp(canvas, e));
+}
+
+// ===================================================================
+// AI TARGET ADJUSTMENT
+// ===================================================================
+function computeDynamicTargets(subjects, history, targetCountry, targetTier, gradeLevel, studyHabit) {
+  const baseTargets = {
+    US: { elite: 3.9, selective: 3.8, good: 3.5 },
+    UK: { elite: 3.8, selective: 3.7, good: 3.4 },
+    HK: { elite: 3.7, selective: 3.5, good: 3.2 },
+    AU: { elite: 3.5, selective: 3.3, good: 3.0 },
+    CA: { elite: 3.7, selective: 3.5, good: 3.2 },
+    SG: { elite: 3.8, selective: 3.6, good: 3.3 }
+  };
+  const baseTarget = baseTargets[targetCountry]?.[targetTier] || 3.5;
+  const gl = parseInt(gradeLevel) || 10;
+  return subjects.map(s => {
+    const histGrades = [];
+    history.forEach(term => {
+      const found = term.subjects.find(sub => sub.code === s.code);
+      if (found) histGrades.push(found.gpa);
+    });
+    let trendFactor = 0;
+    if (histGrades.length >= 2) {
+      const first = histGrades[0];
+      const last = histGrades[histGrades.length - 1];
+      const avgTrend = (last - first) / Math.max(1, histGrades.length - 1);
+      trendFactor = Math.max(-0.2, Math.min(0.2, avgTrend));
+    }
+    const habitBoost = studyHabit === 'high' ? 0.15 : studyHabit === 'medium' ? 0.05 : -0.05;
+    const gradeFactor = Math.max(0, 1.0 - (gl - 7) * 0.08);
+    const currentGPA = s.gpa || 3.0;
+    let target = baseTarget + trendFactor + habitBoost + (currentGPA < baseTarget ? 0.1 * gradeFactor : 0);
+    if (currentGPA < target && target - currentGPA < 0.05) target = currentGPA + 0.05;
+    if (target - currentGPA > 0.8) target = currentGPA + 0.8;
+    target = Math.max(1.0, Math.min(4.0, Math.round(target * 100) / 100));
+    const reasons = [];
+    reasons.push('目标国家/层次基准: ' + baseTarget.toFixed(2));
+    if (trendFactor > 0.05) reasons.push('📈 历史呈上升趋势 (+' + trendFactor.toFixed(2) + ')');
+    else if (trendFactor < -0.05) reasons.push('📉 历史有下降趋势 (' + trendFactor.toFixed(2) + ')');
+    else reasons.push('➡️ 历史趋势平稳');
+    reasons.push(studyHabit === 'high' ? '💪 学习习惯高强度 (+0.15)' : studyHabit === 'low' ? '⚠️ 学习习惯待加强 (-0.05)' : '➡️ 学习习惯中等');
+    return {
+      code: s.code, name: s.name,
+      currentGPA: Math.round(currentGPA * 100) / 100,
+      targetGPA: target,
+      baseTarget,
+      reasons,
+      adjustment: Math.round((target - baseTarget) * 100) / 100
+    };
+  });
+}
+
+// ===================================================================
+// BUILD FULL HISTORY
+// ===================================================================
+function buildFullHistory(subjects) {
+  const result = [];
+  subjects.forEach(s => {
+    const points = [];
+    const sortedHistory = [...gradeHistory].sort((a, b) => (a.label || '').localeCompare(b.label || ''));
+    sortedHistory.forEach(term => {
+      const found = term.subjects.find(hs => hs.code === s.code);
+      if (found) points.push({ label: term.label, gpa: found.gpa });
+    });
+    points.push({ label: '当前', gpa: s.gpa });
+    result.push({
+      code: s.code, name: s.name, points, currentGPA: s.gpa
+    });
+  });
+  return result;
+}
+
+// ===================================================================
+// PREDICT GPA
+// ===================================================================
+function predictGPA(historyPoints, studyHabit) {
+  if (!historyPoints || historyPoints.length < 2) return Math.min(4.0, (historyPoints[0]?.gpa || 3.0) + 0.05);
+  const vals = historyPoints.map(p => p.gpa);
+  const n = vals.length;
+  const xMean = (n - 1) / 2;
+  const yMean = vals.reduce((a, b) => a + b, 0) / n;
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) {
+    num += (i - xMean) * (vals[i] - yMean);
+    den += (i - xMean) * (i - xMean);
+  }
+  const slope = den > 0 ? num / den : 0;
+  const predicted = yMean + slope * n;
+  const habitBonus = studyHabit === 'high' ? 0.1 : studyHabit === 'medium' ? 0 : -0.1;
+  return Math.max(1.0, Math.min(4.0, Math.round((predicted + habitBonus) * 100) / 100));
+}
+
+// ===================================================================
+// SUBMIT
+// ===================================================================
+async function submitAll() {
+  const name = document.getElementById('student-name').value.trim() || '学生';
+  if (!state.hollandType) { showToast('请选择 Holland 人格类型'); return; }
+  const subjects = subjectRows.filter(s => s.gpa > 0);
+  if (subjects.length === 0) { showToast('请至少输入一个科目的成绩'); return; }
+
+  showLoading();
+  const targetCountry = document.getElementById('target-country').value;
+  const targetTier = document.getElementById('target-tier').value;
+  const gradeLevel = document.getElementById('grade-level').value;
+  const studyHabit = document.getElementById('study-habit').value;
+
+  const dynamicTargets = computeDynamicTargets(subjects, gradeHistory, targetCountry, targetTier, gradeLevel, studyHabit);
+  const fullHistory = buildFullHistory(subjects);
+
+  const predictionResults = fullHistory.map(hist => {
+    const predicted = predictGPA(hist.points, studyHabit);
+    const targetInfo = dynamicTargets.find(t => t.code === hist.code);
+    return {
+      code: hist.code, name: hist.name,
+      currentGPA: hist.currentGPA,
+      gpaHistory: hist.points,
+      predictedGPA: predicted,
+      targetGPA: targetInfo?.targetGPA || 3.5,
+      dynamicTargetInfo: targetInfo,
+      gap: Math.max(0, (targetInfo?.targetGPA || 3.5) - predicted),
+      trend: predicted > hist.currentGPA ? 'up' : predicted < hist.currentGPA ? 'down' : 'stable',
+      confidence: hist.points.length >= 3 ? 'high' : hist.points.length >= 2 ? 'medium' : 'low',
+    };
+  });
+
+  const payload = {
+    hollandType: state.hollandType, mbti: document.getElementById('mbti-type').value,
+    grades: 'good', targetCountry, studyHabit, name, gradeLevel, subjects
+  };
+
+  try {
+    const [dashRes, recommRes] = await Promise.all([
+      fetch('/api/analyze-grades', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, subjects, dynamicTargets: predictionResults })
+      }),
+      fetch('/api/recommend', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+    ]);
+    const dashRaw = await dashRes.json();
+    const recommRaw = await recommRes.json();
+
+    state.dashData = {
+      ...dashRaw,
+      subjectAnalysis: predictionResults.map(p => {
+        const serverSubject = dashRaw.subjectAnalysis?.find(s => s.code === p.code);
+        return {
+          ...p,
+          studyTips: serverSubject?.studyTips || '定期复习+刷题+查漏补缺',
+          resources: serverSubject?.resources || ['教材 + 历年真题 + 错题本'],
+          commonMistakes: serverSubject?.commonMistakes || [],
+          relevantCompetitions: serverSubject?.relevantCompetitions || [],
+          weeklySuggestion: serverSubject?.weeklySuggestion || { hoursPerWeek: 5, message: '保持当前水平' },
+        };
+      }),
+      overall: {
+        currentGPA: Math.round(predictionResults.reduce((s, a) => s + a.currentGPA, 0) / predictionResults.length * 100) / 100,
+        predictedGPA: Math.round(predictionResults.reduce((s, a) => s + a.predictedGPA, 0) / predictionResults.length * 100) / 100,
+        targetGPA: Math.round(predictionResults.reduce((s, a) => s + a.targetGPA, 0) / predictionResults.length * 100) / 100,
+        overallGap: Math.round(predictionResults.reduce((s, a) => s + a.gap, 0) / predictionResults.length * 100) / 100,
+        confidence: predictionResults.filter(a => a.confidence === 'high').length >= 3 ? '高' : predictionResults.filter(a => a.confidence === 'medium').length >= 2 ? '中' : '低',
+        needsAttention: predictionResults.filter(a => a.trend === 'down').map(a => a.name),
+        status: predictionResults.reduce((s, a) => s + a.predictedGPA, 0) / predictionResults.length >= predictionResults.reduce((s, a) => s + a.targetGPA, 0) / predictionResults.length ? 'on_track' : 'needs_improvement'
+      },
+      dynamicTargets, fullHistory,
+      studyResources: dashRaw.studyResources,
+      gapResources: dashRaw.gapResources || [],
+    };
+    state.recommendData = recommRaw;
+    state.activeDashboard = true;
+    renderDashboard();
+    renderRecommendations();
+    hideLoading();
+    switchTab('dashboard');
+    showToast('✅ 已生成完整学业规划');
+  } catch (err) {
+    hideLoading();
+    showToast('❌ 生成失败，请检查网络');
+    console.error(err);
+  }
+}
+
+// ===================================================================
+// RENDER DASHBOARD
+// ===================================================================
+function renderDashboard() {
+  if (!state.dashData) return;
+  const d = state.dashData;
+  const container = document.getElementById('dashboard-content');
+  const overall = d.overall;
+  const statusText = overall.status === 'on_track' ? '正常轨道 ✅' : '需加强 ⚠️';
+  const statusColor = overall.status === 'on_track' ? 'green' : 'amber';
+
+  let targetSummaryHTML = '';
+  if (d.dynamicTargets && d.dynamicTargets.length) {
+    targetSummaryHTML = '<div class="target-adjustment-badge">' +
+      '<strong>🤖 AI 动态目标调整</strong> — 基于升学目标(' + getCountryName(document.getElementById('target-country').value) + ')、历史成绩和学习习惯' +
+      '<div style="margin-top:6px;font-size:12px;">' +
+      d.dynamicTargets.map(t => '<div style="padding:2px 0;">' + t.name + ': <strong>' + t.targetGPA.toFixed(2) + '</strong> <span style="color:#999;">(基准 ' + t.baseTarget.toFixed(2) + (t.adjustment >= 0 ? ' +' : ' ') + t.adjustment.toFixed(2) + ')</span></div>').join('') +
+      '</div></div>';
+  }
+
+  // Build overall history chart data
+  const overallHistoryPoints = [];
+  if (d.fullHistory && d.fullHistory.length > 0) {
+    const allTerms = new Map();
+    d.fullHistory.forEach(subj => {
+      subj.points.forEach(p => {
+        if (!allTerms.has(p.label)) allTerms.set(p.label, []);
+        allTerms.get(p.label).push(p.gpa);
+      });
+    });
+    allTerms.forEach((gpas, label) => {
+      overallHistoryPoints.push({ label, gpa: gpas.reduce((a, b) => a + b, 0) / gpas.length });
+    });
+  }
+
+  let subjectHTML = '';
+  d.subjectAnalysis.forEach((s, si) => {
+    const trendIcon = s.trend === 'up' ? '📈' : s.trend === 'down' ? '📉' : '📊';
+    const canvasId = 'chart-' + s.code + '-' + si;
+    subjectHTML += '<div class="subject-card" onclick="toggleExpand(\'subject-detail-' + si + '\')">' +
+      '<div class="subject-icon" style="background:' + getSubjectColor(s.code) + '">' + getSubjectEmoji(s.code) + '</div>' +
+      '<div class="subject-info">' +
+        '<div class="subject-name">' + s.name + ' ' + trendIcon + '</div>' +
+        '<div class="subject-detail">' +
+          '<span class="tag ' + (s.gap > 0.3 ? 'red' : s.gap > 0.1 ? 'amber' : 'green') + '">差距 ' + s.gap.toFixed(2) + '</span>' +
+          '<span class="tag blue">目标 ' + s.targetGPA.toFixed(2) + '</span>' +
+          '<span class="tag purple">预测 ' + s.predictedGPA.toFixed(2) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="subject-gpa">' +
+        '<div class="value" style="color:' + (s.trend === 'up' ? '#07C160' : s.trend === 'down' ? '#FA5151' : '#353535') + '">' + s.predictedGPA.toFixed(2) + '</div>' +
+        '<div class="trend ' + (s.trend === 'up' ? 'up' : s.trend === 'down' ? 'down' : '') + '">' + s.currentGPA.toFixed(2) + ' →</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="subject-detail-' + si + '" style="display:none;margin:0 12px 8px;padding:12px 0;background:transparent;">' +
+      '<div class="chart-container">' +
+        '<canvas id="' + canvasId + '" style="width:100%;height:200px;"></canvas>' +
+        '<div class="drag-hint">↕ 拖动数据点调整成绩</div>' +
+        '<button class="btn btn-sm btn-outline-green chart-save-btn" onclick="saveChartChanges(\'' + canvasId + '\')">💾 保存修改</button>' +
+      '</div>' +
+      '<div class="chart-legend">' +
+        '<span><span class="legend-dot" style="background:#4F46E5;"></span> 历史成绩</span>' +
+        '<span><span class="legend-dot" style="background:#07C160;"></span> 预测</span>' +
+        '<span><span class="legend-dot" style="background:#FA9D3B;"></span> AI目标</span>' +
+      '</div>' +
+      (s.dynamicTargetInfo ? '<div class="target-adjustment-badge" style="margin:6px 0;"><strong>🎯 AI 目标调整依据</strong><div style="font-size:12px;color:#555;margin-top:4px;">' + s.dynamicTargetInfo.reasons.map(r => '<div>• ' + r + '</div>').join('') + '</div></div>' : '') +
+      '<div style="padding:8px 0;font-size:13px;line-height:1.7;">' +
+        '<p><strong>📚 备考建议:</strong> ' + s.studyTips + '</p>' +
+        '<p><strong>📖 推荐资源:</strong></p>' +
+        '<ul style="padding-left:16px;">' + s.resources.slice(0,3).map(r => '<li>' + r + '</li>').join('') + '</ul>' +
+        (s.commonMistakes && s.commonMistakes.length ? '<p style="margin-top:4px;"><strong>⚠️ 常见错误:</strong></p><ul style="padding-left:16px;">' + s.commonMistakes.map(m => '<li style="color:#666;font-size:12px;">' + m + '</li>').join('') + '</ul>' : '') +
+        (s.relevantCompetitions && s.relevantCompetitions.length ? '<p style="margin-top:4px;"><strong>🏆 推荐竞赛:</strong></p><ul style="padding-left:16px;">' + s.relevantCompetitions.slice(0,2).map(c => '<li style="font-size:12px;"><strong>' + c.name + '</strong> — ' + c.desc + '</li>').join('') + '</ul>' : '') +
+        (s.weeklySuggestion ? '<p style="margin-top:4px;"><strong>⏰ 建议每周:</strong> ' + s.weeklySuggestion.message + '</p>' : '') +
+      '</div>' +
+    '</div>';
+  });
+
+  let gapHTML = '';
+  if (d.gapResources && d.gapResources.length) {
+    d.gapResources.forEach(g => {
+      gapHTML += '<div class="gap-card"><h4>📌 ' + g.subject + ' — 差距 ' + g.gap.toFixed(2) + '</h4>' +
+        '<p><strong>针对性资源:</strong></p><ul>' + g.targetedResources.map(r => '<li>' + r + '</li>').join('') + '</ul>' +
+        '<p><strong>学习方法:</strong> ' + g.studyMethod + '</p>' +
+        (g.competitionAdvice && g.competitionAdvice.length ? '<p><strong>🏅 竞赛建议:</strong> ' + g.competitionAdvice.map(c => c.name).join('、') + '</p>' : '') +
+      '</div>';
+    });
+  }
+
+  const overallChartId = 'overall-chart';
+
+  container.innerHTML =
+    '<div class="article-card" style="margin-top:8px;">' +
+      '<div class="article-card-title"><span class="icon">📊</span> 学业总览</div>' +
+      '<div class="gpa-ring">' +
+        '<div><div class="gpa-ring-value">' + overall.currentGPA.toFixed(2) + '</div><div class="gpa-ring-label">当前</div></div>' +
+        '<div style="flex:1;padding:0 8px;">' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#999;"><span>0</span><span>2.0</span><span>4.0</span></div>' +
+          '<div class="gpa-ring-bar"><div class="gpa-ring-fill" style="width:' + (overall.currentGPA/4.0*100).toFixed(0) + '%;background:var(--primary)"></div></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:11px;color:#999;margin-top:4px;">' +
+            '<span>当前</span><span>预测 <strong>' + overall.predictedGPA.toFixed(2) + '</strong></span><span>目标 <strong>' + overall.targetGPA.toFixed(2) + '</strong></span></div>' +
+          '<div class="gpa-ring-bar" style="margin-top:4px;"><div class="gpa-ring-fill predicted" style="width:' + (overall.predictedGPA/4.0*100).toFixed(0) + '%"></div></div>' +
+          '<div class="gpa-ring-bar" style="margin-top:4px;"><div class="gpa-ring-fill target" style="width:' + (overall.targetGPA/4.0*100).toFixed(0) + '%"></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex flex-wrap gap-4">' +
+        '<span class="tag green">预测: ' + overall.predictedGPA.toFixed(2) + '</span>' +
+        '<span class="tag ' + statusColor + '">' + statusText + '</span>' +
+        '<span class="tag blue">总体差距: ' + overall.overallGap.toFixed(2) + '</span>' +
+        '<span class="tag purple">信心: ' + overall.confidence + '</span>' +
+      '</div>' +
+      (overall.needsAttention.length ? '<p style="margin-top:8px;font-size:13px;color:#FA5151;">⚠️ 需关注科目: ' + overall.needsAttention.join('、') + '</p>' : '') +
+      targetSummaryHTML +
+    '</div>' +
+
+    '<div class="section-header">📈 成绩趋势曲线图 <span style="font-weight:normal;font-size:11px;">↕ 拖动数据点可调整</span></div>' +
+    '<div class="article-card">' +
+      '<div class="chart-container">' +
+        '<canvas id="' + overallChartId + '" style="width:100%;height:240px;"></canvas>' +
+        '<div class="drag-hint">↕ 拖动数据点调整成绩，蓝色点为可拖拽的历史成绩</div>' +
+        '<button class="btn btn-sm btn-outline-green chart-save-btn" onclick="saveChartChanges(\'' + overallChartId + '\')">💾 保存修改到服务器</button>' +
+      '</div>' +
+      '<div class="chart-legend">' +
+        '<span><span class="legend-dot" style="background:#4F46E5;"></span> 历史成绩 (可拖动)</span>' +
+        '<span><span class="legend-dot" style="background:#07C160;"></span> 预测</span>' +
+        '<span><span class="legend-dot" style="background:#FA9D3B;"></span> AI动态目标</span>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="section-header">📚 分学科成绩看板 <span style="font-weight:normal;font-size:11px;">点击展开详情</span></div>' +
+    '<div style="padding:0 12px;"><div class="subject-grid">' + subjectHTML + '</div></div>' +
+    (gapHTML ? '<div class="section-header">🎯 差距分析与应对资源</div><div style="padding:0 12px;">' + gapHTML + '</div>' : '') +
+    (d.studyResources?.countryRules ? '<div class="section-header">🌍 ' + getCountryName(document.getElementById('target-country').value) + ' 申请指南</div>' +
+      '<div class="article-card">' +
+        '<p><strong>录取要求:</strong> ' + d.studyResources.countryRules.requirements + '</p>' +
+        '<p><strong>申请方式:</strong> ' + d.studyResources.countryRules.application + '</p>' +
+        '<p><strong>审核模式:</strong> ' + d.studyResources.countryRules.admissionStyle + '</p>' +
+        '<p><strong>顶尖院校:</strong> ' + d.studyResources.countryRules.topSchools + '</p></div>' : '') +
+    '<div style="height:16px;"></div>';
+
+  // Draw charts after DOM is ready
+  setTimeout(() => {
+    // Overall chart
+    if (overallHistoryPoints.length > 0) {
+      drawDraggableChart(overallChartId, overallHistoryPoints, { height: 240, minY: 0, maxY: 4.0, targetGPA: overall.targetGPA });
+      setupDragEvents(document.getElementById(overallChartId));
+    }
+    // Per-subject charts
+    d.subjectAnalysis.forEach((s, si) => {
+      const cid = 'chart-' + s.code + '-' + si;
+      const points = s.gpaHistory || [];
+      if (points.length > 0) {
+        drawDraggableChart(cid, points, { height: 200, minY: 0, maxY: 4.0, targetGPA: s.targetGPA });
+        setupDragEvents(document.getElementById(cid));
+      }
+    });
+  }, 50);
+}
+
+function saveChartChanges() {
+  if (authToken) {
+    saveToServer();
+  } else {
+    showToast('请先登录以保存数据');
+  }
+}
+
+// ===================================================================
+// RENDER RECOMMENDATIONS
+// ===================================================================
+function renderRecommendations() {
+  const r = state.recommendData;
+  if (!r) return;
+  const container = document.getElementById('recommend-content');
+
+  let uniHTML = '';
+  (r.uniMatches || []).forEach(u => {
+    const tierColor = u.tier === 'Reach' ? 'red' : u.tier === 'Mid' ? 'amber' : 'green';
+    uniHTML += '<div class="comp-item">' +
+      '<div class="comp-name"><span class="tag ' + tierColor + '" style="margin-right:6px">' + u.tierLabel + '</span>' + u.name + '</div>' +
+      '<div class="comp-desc"><strong>录取要求:</strong> ' + u.requirements + '</div>' +
+      '<div class="comp-desc" style="margin-top:2px;">匹配度: <span class="tag green">' + u.matchPercent.toFixed(0) + '%</span></div>' +
+    '</div>';
+  });
+
+  let compHTML = '';
+  (r.competitions || []).forEach(c => {
+    const lvlColor = c.level === 'S' || c.level === 'A' ? 'red' : c.level === 'B' ? 'amber' : 'blue';
+    compHTML += '<div class="comp-item"><div class="comp-name"><span class="tag ' + lvlColor + '" style="margin-right:6px">' + c.level + '级</span>' + c.name + '</div><div class="comp-desc">' + c.desc + '</div></div>';
+  });
+
+  let summerHTML = '';
+  (r.summerPrograms || []).forEach(s => {
+    summerHTML += '<div class="comp-item"><div class="comp-name">☀️ ' + s.name + ' <span class="tag">' + s.tier + '</span></div><div class="comp-desc">' + s.desc + '</div></div>';
+  });
+
+  let yearHTML = '';
+  (r.yearPlan || []).forEach(yp => {
+    yearHTML += '<div class="year-plan-card"><h4>🎯 Grade ' + yp.grade + ' — ' + yp.focus + '</h4><p>📚 ' + yp.academic + '</p><p>📝 ' + yp.standardized + '</p><p>🏅 ' + yp.activities + '</p></div>';
+  });
+
+  let caseHTML = '';
+  (r.caseStudies || []).forEach(cs => {
+    caseHTML += '<div class="comp-item"><div class="comp-name">🏆 ' + cs.school + '</div><div class="comp-desc"><strong>成绩:</strong> ' + cs.stats + '</div><div class="comp-desc"><strong>关键:</strong> ' + cs.key + '</div></div>';
+  });
+
+  const h = r.hollandProfile || {};
+  const m = r.mbtiProfile || {};
+
+  container.innerHTML =
+    '<div class="article-card" style="margin-top:8px;"><div class="article-card-title"><span class="icon">🧬</span> 人格画像</div>' +
+      '<div class="flex flex-wrap gap-8"><span class="tag purple">🏆 ' + (h.label || '') + '</span><span class="tag purple">🧠 ' + (m.name || '') + '</span></div>' +
+      '<p style="margin-top:8px;font-size:13px;"><strong>Holland:</strong> ' + (h.desc || '') + ' — 推荐方向: ' + (h.careers || '') + '</p>' +
+      '<p style="font-size:13px;"><strong>MBTI:</strong> ' + (m.traits || '') + ' — 推荐专业: ' + (m.majors || '') + '</p></div>' +
+    '<div class="section-header">🏛️ 大学匹配 (Reach/Mid/Safety)</div><div class="article-card">' + uniHTML + '</div>' +
+    (r.countryGuide ? '<div class="section-header">🌍 申请攻略</div><div class="article-card"><p><strong>录取要求:</strong> ' + r.countryGuide.requirements + '</p><p><strong>申请系统:</strong> ' + r.countryGuide.application + '</p><p><strong>审核特点:</strong> ' + r.countryGuide.admissionStyle + '</p><p><strong>关键建议:</strong> ' + r.countryGuide.key + '</p></div>' : '') +
+    '<div class="section-header">🏅 推荐竞赛</div><div class="article-card">' + compHTML + '</div>' +
+    '<div class="section-header">☀️ 推荐夏校/暑期项目</div><div class="article-card">' + summerHTML + '</div>' +
+    '<div class="section-header">📅 年度规划时间线</div><div style="padding:0 12px;">' + yearHTML + '</div>' +
+    (r.activityGuide ? '<div class="section-header">🎭 课外活动指南</div><div class="article-card"><p>' + (r.activityGuide.recommendation || '') + '</p>' +
+      '<div style="font-size:12px;margin-top:6px;">' + (r.activityGuide.tierModel || []).map(t => '<div style="padding:4px 0;"><strong>' + t.tier + ':</strong> ' + t.desc + ' <span class="tag">' + t.count + '</span></div>').join('') + '</div></div>' : '') +
+    '<div class="section-header">🌏 多国混申策略</div><div class="article-card">' +
+      '<p><strong>推荐策略:</strong> ' + (r.multiCountryStrategy?.strategy || '') + '</p>' +
+      '<p><strong>时间安排:</strong> ' + (r.multiCountryStrategy?.timeline || '') + '</p>' +
+      '<p style="color:#FA5151;"><strong>⚠️ 注意:</strong> ' + (r.multiCountryStrategy?.caution || '') + '</p></div>' +
+    '<div class="section-header">🏆 成功录取案例</div><div class="article-card">' + caseHTML + '</div>' +
+    (r.testPrep ? '<div class="section-header">📝 标化考试策略</div><div class="article-card">' +
+      '<p><strong>TOEFL:</strong> ' + r.testPrep.toefl + '</p>' +
+      '<p><strong>IELTS:</strong> ' + r.testPrep.ielts + '</p>' +
+      '<p><strong>SAT:</strong> ' + r.testPrep.sat + '</p></div>' : '') +
+    '<div style="height:16px;"></div>';
+}
+
+// ===================================================================
+// KNOWLEDGE PAGE
+// ===================================================================
+async function loadKnowledgeCategories() {
+  try {
+    const res = await fetch('/api/knowledge/browse');
+    const data = await res.json();
+    renderKnowledgeBrowser(data);
+  } catch (e) {
+    console.error('Load knowledge error:', e);
+  }
+}
+
+function renderKnowledgeBrowser(data) {
+  const container = document.getElementById('kb-browser-content');
+  const cats = data.categories || [];
+  const grouped = data.grouped || {};
+
+  let html = '';
+  cats.forEach(cat => {
+    const items = grouped[cat] || [];
+    html += '<div class="kb-category">' +
+      '<div class="kb-category-header" onclick="toggleKBCategory(this)">' +
+        '<span>📁 ' + cat + ' <span style="font-weight:normal;color:#999;font-size:12px;">(' + items.length + '条)</span></span>' +
+        '<span style="font-size:12px;color:#999;">▼</span>' +
+      '</div>' +
+      '<div class="kb-category-body" data-cat="' + cat + '">' +
+        items.map(item =>
+          '<div class="kb-category-item" onclick="openKbDetail(\'' + item.title.replace(/'/g, "\\'") + '\')" style="cursor:pointer;">' +
+            '<div class="kb-item-title">' + item.title + ' <span style="font-size:10px;color:#aaa;">↗</span></div>' +
+            '<div class="kb-item-content">' + item.content + '</div>' +
+          '</div>'
+        ).join('') +
+      '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleKBCategory(header) {
+  const body = header.nextElementSibling;
+  if (body) body.classList.toggle('open');
+}
+
+function filterKnowledgeBase() {
+  const q = document.getElementById('kb-search').value.toLowerCase().trim();
+  document.querySelectorAll('.kb-category-body').forEach(body => {
+    const items = body.querySelectorAll('.kb-category-item');
+    let anyVisible = false;
+    items.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      const match = !q || text.includes(q);
+      item.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    body.parentElement.querySelector('.kb-category-header').style.display = (!q || anyVisible) ? '' : 'none';
+    if (q && anyVisible) body.classList.add('open');
+  });
+}
+
+// Knowledge Base Detail View
+async function openKbDetail(title) {
+  const modal = document.getElementById('kb-detail-modal');
+  const titleEl = document.getElementById('kb-detail-title');
+  const catEl = document.getElementById('kb-detail-category');
+  const contentEl = document.getElementById('kb-detail-content');
+  
+  titleEl.textContent = title;
+  catEl.textContent = '加载中...';
+  contentEl.textContent = '加载中...';
+  modal.style.display = 'block';
+  
+  try {
+    const res = await fetch('/api/knowledge/doc/' + encodeURIComponent(title));
+    const data = await res.json();
+    if (data.success) {
+      catEl.textContent = '📁 ' + data.doc.category;
+      // Simple markdown renderer for content
+      contentEl.innerHTML = renderMarkdown(data.doc.content);
+    } else {
+      contentEl.textContent = '加载失败：' + (data.error || '未知错误');
+    }
+  } catch (e) {
+    contentEl.textContent = '网络错误，请重试';
+  }
+}
+
+function closeKbDetail() {
+  document.getElementById('kb-detail-modal').style.display = 'none';
+}
+
+function renderMarkdown(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  let html = div.innerHTML;
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h5 style="margin:10px 0 5px;font-size:15px;color:#333;">$1</h5>');
+  html = html.replace(/^## (.+)$/gm, '<h4 style="margin:12px 0 6px;font-size:17px;color:#222;">$1</h4>');
+  html = html.replace(/^# (.+)$/gm, '<h3 style="margin:14px 0 8px;font-size:20px;color:#111;">$1</h3>');
+  // Bold & italic
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Lists
+  html = html.replace(/^- (.+)$/gm, '<li style="margin:3px 0 3px 18px;">$1</li>');
+  html = html.replace(/^\d+\.\s(.+)$/gm, '<li style="margin:3px 0 3px 18px;list-style-type:decimal;">$1</li>');
+  // Horizontal rules
+  html = html.replace(/^---$/gm, '<hr style="margin:12px 0;border:0.5px solid #eee;">');
+  // Line breaks (preserve double newlines as paragraphs)
+  html = html.replace(/\n\n/g, '</p><p style="margin:8px 0;">');
+  html = html.replace(/\n/g, '<br>');
+  html = '<p style="margin:8px 0;">' + html + '</p>';
+  return html;
+}
+
+function switchKnowledgeTab(tab) {
+  document.querySelectorAll('#page-knowledge .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#page-knowledge .tab-content').forEach(t => t.classList.remove('active'));
+  if (tab === 'chat') {
+    document.querySelector('#page-knowledge .tab:first-child').classList.add('active');
+    document.getElementById('kb-chat-tab').classList.add('active');
+  } else {
+    document.querySelector('#page-knowledge .tab:last-child').classList.add('active');
+    document.getElementById('kb-browse-tab').classList.add('active');
+  }
+}
+
+async function askKnowledge() {
+  const input = document.getElementById('kb-input');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const messages = document.getElementById('kb-chat-messages');
+  // Add user message
+  messages.innerHTML += '<div class="kb-msg user"><div class="kb-msg-avatar">👤</div><div class="kb-msg-bubble">' + escapeHtml(question) + '</div></div>';
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  messages.innerHTML += '<div class="kb-msg bot" id="' + typingId + '"><div class="kb-msg-avatar">📖</div><div class="kb-msg-bubble"><div class="kb-typing-dots"><span></span><span></span><span></span></div></div></div>';
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    // Collect profile + grade data for personalized AI
+    const profile = collectProfileData();
+    const gradeData = state.dashData ? { overall: state.dashData.overall, subjectAnalysis: state.dashData.subjectAnalysis } : null;
+
+    const res = await fetch('/api/knowledge/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, profile, gradeData })
+    });
+    const data = await res.json();
+    let answer = data.answer || '抱歉，暂时无法回答这个问题。';
+
+    // Mark if personalized
+    if (data.usedPersonalContext) {
+      answer = '📌 *已参考你的个人资料*\n\n' + answer;
+    }
+
+    // Replace typing with answer (support markdown & tables)
+    const typingEl = document.getElementById(typingId);
+    if (typingEl) {
+      typingEl.innerHTML = '<div class="kb-msg-avatar">📖</div><div class="kb-msg-bubble">' + formatKbAnswer(answer) + '</div>';
+    }
+  } catch (e) {
+    const typingEl = document.getElementById(typingId);
+    if (typingEl) {
+      typingEl.innerHTML = '<div class="kb-msg-avatar">📖</div><div class="kb-msg-bubble">网络错误，请稍后再试。</div>';
+    }
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function formatKbAnswer(text) {
+  // Escape HTML first
+  const div = document.createElement('div');
+  div.textContent = text;
+  let html = div.innerHTML;
+  // Markdown tables
+  html = html.replace(/\|(.+)\|/g, '<table><tr>$1</tr></table>'.replace(/\|/g, '</td><td>')).replace(/<table><td><\/td><td>/g, '<table><tr><td>');
+  // Simple fix for tables: just wrap in <pre> if contains |
+  if (text.includes('|---|') || text.includes('|--|')) {
+    div.textContent = text;
+    return '<pre style="background:#f5f5f5;padding:8px;border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.5;white-space:pre-wrap">' + div.innerHTML + '</pre>';
+  }
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Lists
+  html = html.replace(/^## (.+)$/gm, '<h4 style="margin:8px 0 4px">$1</h4>');
+  html = html.replace(/^### (.+)$/gm, '<h5 style="margin:6px 0 3px">$1</h5>');
+  html = html.replace(/^\- (.+)$/gm, '<li style="margin:2px 0">$1</li>');
+  html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin:2px 0">$1</li>');
+  // Newlines to br
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ===================================================================
+// UTILITY
+// ===================================================================
+function toggleExpand(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  const tabEl = document.querySelector('.tab-item[onclick*="\'' + tab + '\'"]');
+  if (tabEl) tabEl.classList.add('active');
+
+  if (tab === 'dashboard' && state.dashData) renderDashboard();
+  if (tab === 'recommend' && state.recommendData) renderRecommendations();
+  if (tab === 'knowledge') {
+    // Load KB when tab is first opened
+    const container = document.getElementById('kb-browser-content');
+    if (container && container.children.length === 0) {
+      loadKnowledgeCategories();
+    }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showLoading() {
+  const el = document.getElementById('loading');
+  el.querySelector('.wx-loading').textContent = '正在分析学业数据...';
+  el.classList.add('show');
+}
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================================================================
+// INIT
+// ===================================================================
+(async function init() {
+  if (authToken) {
+    await checkAuth();
+  } else {
+    document.getElementById('auth-overlay').classList.remove('hidden');
+  }
+})();
+</script>
+</body>
+</html>
