@@ -785,6 +785,96 @@ app.post('/api/ai/chat', async (req, res) => {
 });
 
 // ======================================================================
+// API: LLM-Powered Study Abroad Roadmap
+// ======================================================================
+app.post('/api/plan', async (req, res) => {
+  try {
+    const { name, gradeLevel, curriculum, targetCountry, targetUnis, currentGPA, sat, toefl, ielts, activities, interests, strengths, hollandType, mbti } = req.body;
+
+    if (!gradeLevel || !curriculum || !targetCountry) {
+      return res.status(400).json({ error: '请提供年级、课程体系和目标国家' });
+    }
+
+    const curriculumMap = { AP: 'AP美国大学先修课程', IB: 'IB国际文凭课程', ALEVEL: 'A-Level英国高中课程', 'ALEVEL': 'A-Level英国高中课程' };
+    const curriculumName = curriculumMap[curriculum.toUpperCase()] || curriculum;
+    const countryMap = { US: '美国', UK: '英国', HK: '香港', SG: '新加坡', CA: '加拿大', AU: '澳大利亚' };
+    const countryName = countryMap[targetCountry.toUpperCase()] || targetCountry;
+
+    const systemPrompt = `你是一个国际升学规划专家，精通AP/IB/A-Level三大课程体系，熟悉美国、英国、加拿大、澳大利亚、香港、新加坡的大学申请流程和录取标准。
+
+请为学生生成一份个性化升学规划路径报告，必须包含以下JSON结构（所有中文输出）：
+
+{
+  "summary": "总体概述，2-3句话说明该生的升学规划策略",
+  "timeline": {
+    "current": { "focus": "当前阶段(G10/G11/G12)重点任务", "actions": ["具体行动1","具体行动2","具体行动3"] },
+    "next6months": { "focus": "未来6个月重点任务", "actions": ["具体行动1","具体行动2","具体行动3"] },
+    "next12months": { "focus": "未来12个月重点任务", "actions": ["具体行动1","具体行动2","具体行动3"] },
+    "application": { "focus": "申请季关键任务", "actions": ["具体行动1","具体行动2","具体行动3"] }
+  },
+  "subjectStrategy": { "strengthened": ["应加强的学科1","应加强的学科2"], "leveraged": ["可发挥优势的学科1","应加强的学科2"], "tips": "选课和学习策略建议" },
+  "examPlan": { "sat": "SAT备考建议", "toefl": "托福/雅思备考建议", "ap": "AP考试规划", "timeline": "考试时间线" },
+  "activitiesPlan": { "core": ["核心活动1","核心活动2","核心活动3"], "supplementary": ["辅助活动1","辅助活动2"], "principle": "活动规划原则" },
+  "competitionPlan": [ { "name": "竞赛名称", "level": "竞赛级别", "bestTime": "最佳参赛年级", "prep": "备赛建议" } ],
+  "universityList": [ { "tier": "冲刺/匹配/保底", "name": "学校名称", "country": "国家", "requirement": "录取要求分析", "myMatch": "该生匹配度分析" } ],
+  "riskPoints": ["风险点1","风险点2"],
+  "keyAdvice": "最关键的3条建议"
+}
+
+请严格输出纯JSON，不要有markdown代码块包裹，不要有<think>标签。`;
+
+    const userContent = `学生信息：
+- 姓名：${name || '未提供'}
+- 当前年级：Grade ${gradeLevel}
+- 课程体系：${curriculumName}
+- 目标国家：${countryName}
+- 目标院校：${targetUnis || '未明确'}
+- 当前GPA：${currentGPA || '未提供'}
+- SAT成绩：${sat || '未提供'}
+- 托福成绩：${toefl || '未提供'}
+- 雅思成绩：${ielts || '未提供'}
+- 课外活动：${activities || '未提供'}
+- 兴趣方向：${interests || '未提供'}
+- 优势学科：${strengths || '未提供'}
+- Holland类型：${hollandType || '未提供'}
+- MBTI：${mbti || '未提供'}
+
+请基于以上信息，生成一份详细的个性化升学规划路径报告。`;
+
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent }
+    ];
+
+    const planJson = await callMiniMax(messages, { maxTokens: 4096, temperature: 0.7 });
+
+    let plan;
+    try {
+      plan = JSON.parse(planJson);
+    } catch (e) {
+      // Try to extract JSON from response
+      const jsonMatch = planJson.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        plan = JSON.parse(jsonMatch[0]);
+      } else {
+        return res.status(500).json({ error: '规划生成失败，请稍后再试', raw: planJson });
+      }
+    }
+
+    res.json({
+      success: true,
+      student: { name, gradeLevel, curriculum, targetCountry, targetUnis, currentGPA, sat, toefl, ielts },
+      plan,
+      generatedAt: new Date().toISOString(),
+      aiPowered: true
+    });
+  } catch (err) {
+    console.error('Plan generation error:', err);
+    res.status(500).json({ error: '规划生成服务暂时不可用，请稍后再试' });
+  }
+});
+
+// ======================================================================
 // SPA Fallback — serve index.html for non-API routes
 // ======================================================================
 app.get('*', (req, res) => {
